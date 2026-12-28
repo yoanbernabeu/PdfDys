@@ -771,4 +771,70 @@ final class GestureTests: XCTestCase {
         XCTAssertTrue(app.isOrganizing); app.isOrganizing = false
         model.toggleCleaning(0); XCTAssertFalse(model.isCleaned(0)) // retour au scan d'origine
     }
+
+    // MARK: Mises à jour
+
+    @discardableResult
+    func run(_ tool: String, _ arguments: String...) throws -> Int32 {
+        let p = Process(); p.executableURL = URL(fileURLWithPath: tool); p.arguments = arguments
+        try p.run(); p.waitUntilExit(); return p.terminationStatus
+    }
+
+    /// Une fausse app, signée, et son zip.
+    func fakeApp(_ folder: String, version: String) throws -> (app: URL, zip: URL) {
+        let app = dir.appendingPathComponent("\(folder)/PdfDys.app"), macOS = app.appendingPathComponent("Contents/MacOS")
+        try FileManager.default.createDirectory(at: macOS, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: macOS.appendingPathComponent("PdfDys").path)
+        let info: NSDictionary = ["CFBundleIdentifier": "co.yoandev.PdfDys", "CFBundleExecutable": "PdfDys", "CFBundleShortVersionString": version]
+        try info.write(to: app.appendingPathComponent("Contents/Info.plist"))
+        XCTAssertEqual(try run("/usr/bin/codesign", "--force", "--sign", "-", app.path), 0)
+        let zip = dir.appendingPathComponent("\(folder).zip")
+        XCTAssertEqual(try run("/usr/bin/ditto", "-c", "-k", "--keepParent", app.path, zip.path), 0)
+        return (app, zip)
+    }
+
+    func testUpdateMustBeTheSameApp() throws {
+        let good = try fakeApp("bonne", version: "9.0"), other = try fakeApp("autre", version: "9.1")
+        let identity = try Updater.identity(of: good.app)
+        let app = try Updater.unpack(good.zip, version: AppVersion("9.0")!, like: identity)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: app.path))
+        try? FileManager.default.removeItem(at: app.deletingLastPathComponent())
+        XCTAssertThrowsError(try Updater.unpack(good.zip, version: AppVersion("9.2")!, like: identity), "mauvaise version")
+        XCTAssertThrowsError(try Updater.unpack(other.zip, version: AppVersion("9.1")!, like: identity), "autre signature")
+        XCTAssertThrowsError(try Updater.unpack(Self.sample, version: AppVersion("9.0")!, like: identity), "pas un zip")
+    }
+
+    func testUpdateReplacesTheAppOnceItHasQuit() throws {
+        let old = try fakeApp("Applications", version: "1.0").app, new = try fakeApp("nouvelle", version: "2.0").app
+        try run("/usr/bin/xattr", "-w", "com.apple.quarantine", "0083;0;Safari;", new.path)
+        let version = { NSDictionary(contentsOf: old.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String }
+        let running = Process(); running.executableURL = URL(fileURLWithPath: "/bin/sleep"); running.arguments = ["30"]
+        try running.run()
+        let swap = try Updater.swap(old, with: new, after: running.processIdentifier, opener: "/usr/bin/true")
+        pump(0.6); XCTAssertEqual(version(), "1.0") // l'app est encore ouverte
+        running.terminate(); running.waitUntilExit(); swap.waitUntilExit()
+        XCTAssertEqual(version(), "2.0")
+        XCTAssertNotEqual(try run("/usr/bin/xattr", "-p", "com.apple.quarantine", old.path), 0)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: old.deletingLastPathComponent().path), ["PdfDys.app"])
+
+        // Nouvelle version introuvable : l'ancienne reste en place.
+        try Updater.swap(old, with: dir.appendingPathComponent("absente/PdfDys.app"), after: running.processIdentifier, opener: "/usr/bin/true").waitUntilExit()
+        XCTAssertEqual(version(), "2.0")
+    }
+
+    func testUpdateIsOfferedOnlyOnHome() throws {
+        let json = #"{"tag_name":"v9.0.0","html_url":"https://example.com","assets":[{"name":"PdfDys-9.0.0.zip","browser_download_url":"https://example.com/a.zip"}]}"#
+        app.updater.offer(Release(json: Data(json.utf8)))
+        XCTAssertTrue(app.isBusy)
+        try snapshot("w1-fiche-sans-bandeau")
+        app.close()
+        XCTAssertFalse(app.isBusy)
+        for (name, look) in [("w2-bandeau-clair", NSAppearance.Name.aqua), ("w3-bandeau-sombre", .darkAqua)] {
+            window.appearance = NSAppearance(named: look)
+            window.contentView = NSHostingView(rootView: VStack { UpdateBanner(app: app).padding(48); Spacer() }.background(Theme.desk))
+            try snapshot(name)
+        }
+        app.updater.dismiss()
+        XCTAssertNil(app.updater.available)
+    }
 }

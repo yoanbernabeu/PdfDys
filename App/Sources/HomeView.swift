@@ -15,6 +15,7 @@ struct HomeView: View {
                     Spacer()
                     profileButton
                 }
+                UpdateBanner(app: app)
                 sources
                 if app.recents.count > 4 || app.recents.contains(where: { $0.content.subject != nil }) { filters }
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 30) {

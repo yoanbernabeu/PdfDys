@@ -15,4 +15,4 @@ Seule la dernière version reçoit des correctifs.
 
 ## Ce qui est concerné
 
-PdfDys fonctionne sur le Mac et n'a pas de serveur. Sont utiles par exemple : un PDF ou une image piégés qui prennent le contrôle de l'app, des informations de l'élève présentes dans un PDF rendu sans qu'il l'ait voulu, ou un script d'installation ou un cask Homebrew qui récupère autre chose que la version officielle.
+PdfDys fonctionne sur le Mac et n'a pas de serveur. Elle lit seulement sur GitHub la dernière version publiée, et n'installe qu'une app signée avec le même certificat. Sont utiles par exemple : un PDF ou une image piégés qui prennent le contrôle de l'app, des informations de l'élève présentes dans un PDF rendu sans qu'il l'ait voulu, ou un script d'installation ou un cask Homebrew qui récupère autre chose que la version officielle.

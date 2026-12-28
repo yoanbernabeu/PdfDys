@@ -23,6 +23,9 @@ final class AppModel {
     var query = ""
     var subject: String?
     let usb = USBKeys()
+    let updater: Updater
+    /// L'élève fait quelque chose : ce n'est pas le moment de fermer l'app.
+    var isBusy: Bool { current != nil || isScanning || isEditingProfile || openedKey != nil || editedFiche != nil }
     var shownFiches: [Fiche] {
         recents.filter { (subject == nil || $0.content.subject == subject) && (query.isEmpty || $0.content.title.localizedStandardContains(query)) }
     }
@@ -35,6 +38,7 @@ final class AppModel {
     init(store: FicheStore = .standard, defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
+        updater = Updater(defaults: defaults)
         profile = defaults.data(forKey: "profile").flatMap { try? JSONDecoder().decode(Profile.self, from: $0) } ?? Profile()
         recents = store.all()
     }
@@ -207,6 +211,8 @@ final class AppModel {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        AppModel.shared.updater.checkIfDue()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) { AppModel.shared.close() }
@@ -224,6 +230,10 @@ struct PdfDysApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 820)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Rechercher une mise à jour…") { Task { await app.updater.checkFromMenu() } }
+                Toggle("Vérifier chaque jour", isOn: Bindable(app.updater).isAutomatic)
+            }
             CommandGroup(replacing: .appSettings) {
                 Button("Mon profil…") { app.isEditingProfile = true }.keyboardShortcut(",")
             }

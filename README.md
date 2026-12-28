@@ -4,7 +4,7 @@
 
 Écrire sur ses fiches de cours, simplement. [PdfDys](https://yoanbernabeu.github.io/PdfDys/) est une app Mac pour les élèves dys qui complètent leurs fiches à l'ordinateur : on ouvre un PDF, un scan ou une photo, on clique, on écrit.
 
-Gratuit et open source. Pas de compte, pas de cloud, aucune donnée envoyée : tout reste sur le Mac.
+Gratuit et open source. Pas de compte, pas de cloud : les fiches et les informations de l'élève restent sur le Mac.
 
 *In short: a native macOS app that lets dyspraxic and dysgraphic pupils fill in worksheets (PDF, scans, photos). The interface is in French.*
 
@@ -28,7 +28,13 @@ Le nom complet suffit : Homebrew ajoute le dépôt et fait confiance à PdfDys s
 
 Il faut macOS 14 (Sonoma) ou plus récent, sur un Mac Apple silicon ou Intel.
 
-Pour mettre à jour, relancez la même ligne, ou `brew upgrade pdfdys`. Les fiches de l'élève sont conservées.
+### Mises à jour
+
+PdfDys demande à GitHub, au plus une fois par jour, s'il existe une version plus récente. Rien n'est envoyé sur l'élève ni sur ses fiches. Un bandeau apparaît alors sur l'accueil, jamais pendant une fiche, et « Installer » fait le reste. Les fiches sont conservées.
+
+Pour ne plus vérifier : menu PdfDys, « Vérifier chaque jour ». Sans connexion, l'app fonctionne normalement.
+
+La version 0.1.0 n'a pas encore cette fonction : relancez la ligne d'installation une fois.
 
 ### Pourquoi le Terminal ?
 
