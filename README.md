@@ -24,6 +24,8 @@ curl -fsSL https://raw.githubusercontent.com/yoanbernabeu/PdfDys/main/scripts/in
 brew install yoanbernabeu/tap/pdfdys
 ```
 
+Le nom complet suffit : Homebrew ajoute le dépôt et fait confiance à PdfDys seulement. `brew tap` et `brew trust` ne sont pas nécessaires.
+
 Il faut macOS 14 (Sonoma) ou plus récent, sur un Mac Apple silicon ou Intel.
 
 Pour mettre à jour, relancez la même ligne, ou `brew upgrade pdfdys`. Les fiches de l'élève sont conservées.
