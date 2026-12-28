@@ -4,7 +4,8 @@
 #   scripts/release.sh [version] [numéro de build]
 #
 # Sans argument, la version vient de MARKETING_VERSION dans project.yml.
-# Signature « ad hoc » par défaut ; SIGN_IDENTITY permet d'utiliser un certificat.
+# Signature « ad hoc » par défaut. SIGN_IDENTITY (la CI met « PdfDys Release ») signe avec un certificat
+# présent dans un trousseau déclaré (security list-keychains).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -16,11 +17,14 @@ echo "→ PdfDys $VERSION ($BUILD)"
 xcodegen generate >/dev/null
 xcodebuild -project PdfDys.xcodeproj -scheme PdfDys -configuration Release \
   -derivedDataPath build/release -destination "generic/platform=macOS" \
-  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="${SIGN_IDENTITY:--}" \
+  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
   clean build -quiet
 
 APP=build/release/Build/Products/Release/PdfDys.app
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+  codesign --force --sign "$SIGN_IDENTITY" --preserve-metadata=entitlements,flags --timestamp=none "$APP"
+fi
 codesign --verify --deep --strict "$APP"
 BUILT=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
 [ "$BUILT" = "$VERSION" ] || { echo "Version construite : $BUILT, attendue : $VERSION" >&2; exit 1; }

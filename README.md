@@ -36,7 +36,7 @@ PdfDys n'est pas notarisée par Apple (c'est un service payant). macOS met donc 
 xattr -dr com.apple.quarantine /Applications/PdfDys.app
 ```
 
-Au premier usage, macOS demande l'autorisation d'utiliser la caméra ou de lire une clé USB. Il peut la redemander après une mise à jour.
+Au premier usage, macOS demande l'autorisation d'utiliser la caméra ou de lire une clé USB.
 
 ## Ce qu'on peut faire
 

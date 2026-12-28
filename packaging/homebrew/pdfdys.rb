@@ -19,7 +19,7 @@ cask "pdfdys" do
 
   app "PdfDys.app"
 
-  # Signed ad hoc, not notarized: clear the quarantine flag, as install.sh does.
+  # Self-signed, not notarized: clear the quarantine flag, as install.sh does.
   postflight_steps do
     run "/usr/bin/xattr",
         args:         ["-dr", "com.apple.quarantine", "{{appdir}}/PdfDys.app"],
