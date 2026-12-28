@@ -1,0 +1,25 @@
+# Compilation
+.build/
+build/
+dist/
+DerivedData/
+
+# Générés par XcodeGen depuis project.yml
+*.xcodeproj/
+App/Info.plist
+
+# Signature
+*.p12
+*.cer
+*.pem
+
+# Ne jamais publier de vraies fiches d'élèves ou de professeurs
+fiches-privees/
+*.pdfdys/
+
+.DS_Store
+.claude/worktrees/
+.claude/settings.local.json
+
+# Document de travail privé
+PRD.md

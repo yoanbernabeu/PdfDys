@@ -1,0 +1,25 @@
+# Les pull requests sont réservées aux mainteneurs (voir CONTRIBUTING.md).
+# Ce workflow n'exécute jamais le code de la pull request.
+name: Fermer les PR externes
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commenter et fermer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr comment "$PR" --body "Merci de t'intéresser à PdfDys ! Les pull requests sont réservées aux mainteneurs, celle-ci est donc fermée automatiquement. Décris plutôt le bug ou l'idée dans une issue : https://github.com/${{ github.repository }}/issues/new/choose
+
+          Thanks! Pull requests are reserved for maintainers. Please open an issue instead."
+          gh pr close "$PR"

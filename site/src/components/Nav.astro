@@ -1,0 +1,13 @@
+---
+import { repo } from '../site';
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<header class="nav wrap">
+  <a class="mark" href={home}><img src={`${home}icone.png`} width="40" height="40" alt="" />PdfDys</a>
+  <nav aria-label="Navigation principale">
+    <a class="nav-extra" href={`${home}#recuperer`}>Fonctionnement</a>
+    <a class="nav-extra" href={`${home}#questions`}>Questions</a>
+    <a href={repo}>GitHub</a>
+    <a class="button" href={`${home}#installer`}>Installer</a>
+  </nav>
+</header>

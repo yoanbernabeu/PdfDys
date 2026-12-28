@@ -1,0 +1,60 @@
+name: Signaler un bug
+description: Quelque chose ne marche pas comme prévu.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler un problème.
+        **Cette page est publique : cache tout nom, classe ou établissement avant d'ajouter une image.**
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ?
+      description: Ce que tu as fait, ce que tu attendais, ce qui est arrivé.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: |
+        1. J'ouvre une fiche
+        2. Je clique sur …
+        3. …
+    validations: { required: true }
+  - type: dropdown
+    id: document
+    attributes:
+      label: Type de document
+      options: [PDF, Scan ou photo, Scannette ou clé USB, Caméra du Mac, Sans rapport]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version de PdfDys
+      description: Menu PdfDys › À propos de PdfDys
+      placeholder: "0.1.0"
+    validations: { required: true }
+  - type: input
+    id: macos
+    attributes:
+      label: Version de macOS
+      placeholder: "26.1"
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes:
+      label: Comment l'app a-t-elle été installée ?
+      options: [Ligne de commande (curl), Homebrew, Zip des Releases, Compilée depuis les sources]
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Captures d'écran
+      description: Sans aucune information personnelle.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Vie privée
+      options:
+        - label: Rien ici ne permet d'identifier un élève ou un enseignant.
+          required: true

@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Fiche from '../components/Fiche.astro';
+import Install from '../components/Install.astro';
+import francais from '../assets/francais.png';
+import maths from '../assets/maths.png';
+import avant from '../assets/scan-avant.jpg';
+import apres from '../assets/scan-apres.png';
+import { repo, tagline } from '../site';
+
+const sizes = '(max-width: 1240px) 94vw, 1180px';
+---
+<Base title="PdfDys, écrire sur ses fiches de cours" description={tagline}>
+  <Nav />
+  <main id="contenu">
+    <section class="hero wrap">
+      <div class="pitch">
+        <h1>Un clic sur la fiche, et on écrit.</h1>
+        <p class="lede">PdfDys permet aux élèves dys de compléter leurs fiches de cours sur un Mac&nbsp;: PDF, scan ou photo. Le texte se pose droit, sur la bonne ligne, sans zone à dessiner.</p>
+        <p class="actions"><a class="button big" href="#installer">Installer PdfDys</a></p>
+        <p class="note">Gratuit, sans compte, sans connexion. Pour macOS 14 et plus.</p>
+      </div>
+      <Fiche />
+    </section>
+
+    <section class="wrap chapter scan" id="recuperer">
+      <div class="text">
+        <h2>Récupérer la fiche</h2>
+        <p>Un PDF reçu par l'ENT s'ouvre directement. Une feuille papier passe par une scannette, une clé USB ou la caméra du Mac.</p>
+        <p>La table disparaît, la page est redressée et blanchie. La taille réelle est gardée, pour réimprimer à l'identique.</p>
+      </div>
+      <figure>
+        <Image src={avant} alt="Feuille scannée de travers sur une table en bois" widths={[400, 700]} sizes="(max-width: 760px) 46vw, 340px" />
+        <figcaption>Le scan</figcaption>
+      </figure>
+      <figure>
+        <Image src={apres} alt="La même feuille, droite, blanche et sans la table" widths={[400, 700]} sizes="(max-width: 760px) 46vw, 340px" />
+        <figcaption>La fiche dans PdfDys</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap chapter">
+      <div class="text wide">
+        <h2>La compléter</h2>
+        <p>Les outils restent toujours au même endroit, avec leur nom. Surligner, entourer, souligner ou relier donne un trait net, même quand le geste ne l'est pas. Tout se déplace et tout s'annule.</p>
+      </div>
+      <Image class="window" src={francais} alt="Fiche de français complétée : verbes écrits en bleu sur les pointillés, sujets soulignés en rouge" widths={[700, 1200, 2000]} sizes={sizes} />
+      <div class="text wide second">
+        <h3>En maths aussi</h3>
+        <p>Fractions, opérations posées, repères, courbes, figures mesurées, symétries et solides. Les chiffres restent alignés et les traits sont droits. L'élève pose et trace, l'app ne calcule rien.</p>
+      </div>
+      <Image class="window" src={maths} alt="Fiche de maths : une parabole tracée dans un repère et le symétrique d'un triangle" widths={[700, 1200, 2000]} sizes={sizes} />
+    </section>
+
+    <section class="wrap chapter duo">
+      <div class="text">
+        <h2>La rendre</h2>
+        <p>Le professeur reçoit un PDF ordinaire, déjà nommé. Il n'a rien à installer.</p>
+        <p class="file">Martin Léa - 4e B - Le présent.pdf</p>
+        <p>Il part sur l'ENT, par mail ou sur une clé USB. Il s'imprime aussi en taille réelle, pour coller dans le cahier.</p>
+      </div>
+      <div class="text">
+        <h2>Le travail reste celui de l'élève</h2>
+        <p>PdfDys remplace le stylo, rien d'autre. L'app ne sait pas&nbsp;:</p>
+        <ul class="not">
+          <li>corriger l'orthographe</li>
+          <li>proposer des mots</li>
+          <li>faire un calcul</li>
+          <li>donner une réponse</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="install" id="installer">
+      <div class="wrap">
+        <h2>Installer PdfDys</h2>
+        <p>Ouvrez l'app Terminal, collez une des deux commandes, puis appuyez sur Entrée. Pour mettre à jour, relancez la première, ou <code>brew upgrade pdfdys</code>.</p>
+        <Install />
+      </div>
+    </section>
+
+    <section class="wrap chapter questions" id="questions">
+      <h2>Questions</h2>
+      <div>
+        <details>
+          <summary>Où vont les fiches et les informations de l'élève&nbsp;?</summary>
+          <p>Nulle part. Tout reste sur le Mac, dans le dossier de l'élève. L'app n'a ni compte, ni serveur, ni mesure d'usage. Elle fonctionne sans connexion.</p>
+        </details>
+        <details>
+          <summary>Peut-on l'utiliser pendant un contrôle&nbsp;?</summary>
+          <p>C'est à l'établissement de le décider, souvent dans le cadre d'un PAP ou d'un PPS. L'app ne corrige rien, ne calcule rien et ne donne aucune réponse, ce qui peut faciliter la discussion.</p>
+        </details>
+        <details>
+          <summary>Et si le Mac est géré par le collège&nbsp;?</summary>
+          <p>Sans droits d'administrateur, la commande du Terminal installe l'app dans le dossier personnel de l'élève. Certains collèges bloquent toute installation&nbsp;: il faut alors leur demander.</p>
+        </details>
+        <details>
+          <summary>Est-ce que ça remplace Word ou Pages&nbsp;?</summary>
+          <p>Non. PdfDys sert à compléter une fiche donnée par le professeur, pas à prendre des notes ni à rédiger un devoir sur une page blanche.</p>
+        </details>
+        <details>
+          <summary>Existe-t-il une version pour iPad ou Windows&nbsp;?</summary>
+          <p>Non, seulement pour Mac.</p>
+        </details>
+        <details>
+          <summary>Comment proposer une idée ou signaler un problème&nbsp;?</summary>
+          <p>En <a href={`${repo}/issues/new/choose`}>ouvrant une issue sur GitHub</a>. Cette page est publique&nbsp;: ne joignez jamais de fiche qui permette de reconnaître un élève.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

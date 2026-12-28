@@ -1,0 +1,34 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["App/**", "PdfDysCore/**", "Exemples/**", "project.yml", ".github/workflows/tests.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Modèle et export
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --parallel
+        working-directory: PdfDysCore
+
+  app:
+    name: Gestes dans l'app
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Test
+        run: |
+          xcodegen generate
+          xcodebuild -project PdfDys.xcodeproj -scheme PdfDys -derivedDataPath build/test test 2>&1 | tail -120
+          exit ${PIPESTATUS[0]}

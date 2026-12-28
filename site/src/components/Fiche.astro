@@ -1,0 +1,30 @@
+---
+// La fiche d'essai : on clique, on écrit, le texte se cale sur la ligne, comme dans l'app.
+const rows = [['a', 'Le chat (dormir)', 'sur le canapé.'], ['b', 'Nous (finir)', 'nos devoirs avant le dîner.'], ['c', 'Les élèves (prendre)', 'le bus à huit heures.']];
+const inks = [['bleu', '#1c40bf'], ['noir', '#1a1c21'], ['rouge', '#cc1c33'], ['vert', '#0a7545']];
+---
+<div class="essai">
+  <div class="sheet" data-sheet role="group" aria-label="Fiche d'essai, à compléter">
+    <div class="head">
+      <p data-line>Prénom : <button class="blank" type="button" aria-label="Écrire le prénom"></button></p>
+      <p data-line>Classe : <button class="blank" type="button" aria-label="Écrire la classe"></button></p>
+    </div>
+    <p class="title" data-line>Français : le présent de l'indicatif</p>
+    <p class="exercise" data-line>Exercice 1. Complète avec le verbe entre parenthèses.</p>
+    {rows.map(([letter, before, after]) => (
+      <p class="row" data-line>{letter}. {before} <button class="blank" type="button" aria-label={`Compléter la phrase ${letter}`}></button> {after}</p>
+    ))}
+    <p class="exercise" data-line>Exercice 2. Raconte ta matinée.</p>
+    {[1, 2, 3].map((n) => <button class="rule" data-line type="button" aria-label={`Écrire sur la ligne ${n}`}></button>)}
+  </div>
+  <div class="bar">
+    <span class="inks" role="radiogroup" aria-label="Couleur">
+      {inks.map(([name, color], i) => (
+        <label title={name}><input type="radio" name="encre" value={color} checked={i === 0} /><span style={`--ink:${color}`}></span><b>{name}</b></label>
+      ))}
+    </span>
+    <span class="hint" aria-live="polite" data-hint>Cliquez sur la fiche et écrivez</span>
+    <button type="button" data-reset>Effacer</button>
+  </div>
+</div>
+<script src="../scripts/fiche.ts"></script>

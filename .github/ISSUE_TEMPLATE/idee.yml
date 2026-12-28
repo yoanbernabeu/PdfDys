@@ -1,0 +1,19 @@
+name: Proposer une idée
+description: Une fonction qui manque, un geste trop difficile.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: Dans quelle situation ?
+      description: Ce que l'élève doit faire, et ce qui le bloque aujourd'hui. Sans information qui permette de l'identifier.
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qu'est-ce qui aiderait ?
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: Comment faites-vous pour l'instant ?

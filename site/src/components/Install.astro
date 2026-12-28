@@ -1,0 +1,37 @@
+---
+import { repo } from '../site';
+const methods = [
+  ['Terminal', 'curl -fsSL https://raw.githubusercontent.com/yoanbernabeu/PdfDys/main/scripts/install.sh | bash'],
+  ['Homebrew', 'brew install yoanbernabeu/tap/pdfdys'],
+];
+---
+<div class="methods">
+  {methods.map(([name, command]) => (
+    <div class="method">
+      <h3>Avec {name}</h3>
+      <div class="command">
+        <code tabindex="0">{command}</code>
+        <button type="button" data-copy={command} aria-label={`Copier la commande ${name}`}>Copier</button>
+      </div>
+    </div>
+  ))}
+</div>
+<p class="note">
+  L'app n'est pas notarisée par Apple, un service payant. macOS la bloquerait donc à l'ouverture. Ces deux commandes lèvent ce blocage.{' '}
+  <a href={`${repo}/blob/main/scripts/install.sh`}>Lire le script</a>
+</p>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = 'Copié';
+      } catch {
+        getSelection()?.selectAllChildren(button.previousElementSibling!);
+        button.textContent = 'Sélectionné';
+      }
+      setTimeout(() => (button.textContent = 'Copier'), 1800);
+    });
+  }
+</script>

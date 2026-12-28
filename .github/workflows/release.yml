@@ -1,0 +1,76 @@
+# Construit et distribue PdfDys quand une release GitHub est publiée.
+#
+# Secret nécessaire :
+#   HOMEBREW_TAP_DEPLOY_KEY  clé SSH privée d'une deploy key en écriture sur yoanbernabeu/homebrew-tap
+#
+# L'app est signée « ad hoc », sans certificat : install.sh et le cask retirent la quarantaine.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAP_REPOSITORY: yoanbernabeu/homebrew-tap
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire la version du tag
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Le tag doit ressembler à v1.2.3 (reçu : $TAG)"; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - run: brew install xcodegen
+
+      - name: Tester
+        run: swift test --parallel
+        working-directory: PdfDysCore
+
+      - name: Construire et compresser
+        id: build
+        run: scripts/release.sh "${{ steps.version.outputs.version }}" "${{ github.run_number }}"
+
+      - name: Joindre le zip à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "${{ steps.build.outputs.zip }}" --clobber
+
+      - name: Mettre à jour Homebrew
+        if: ${{ !github.event.release.prerelease }}
+        env:
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          KEY="$RUNNER_TEMP/tap_key"
+          trap 'rm -f "$KEY"' EXIT
+          (umask 077; printf '%s\n' "$TAP_KEY" > "$KEY")
+          export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 "git@github.com:${TAP_REPOSITORY}.git" "$RUNNER_TEMP/tap"
+          mkdir -p "$RUNNER_TEMP/tap/Casks"
+          cp packaging/homebrew/pdfdys.rb "$RUNNER_TEMP/tap/Casks/pdfdys.rb"
+          cd "$RUNNER_TEMP/tap"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/pdfdys.rb
+          if git diff --cached --quiet; then echo "Cask déjà à jour"; exit 0; fi
+          git commit -m "pdfdys $VERSION"
+          git push
